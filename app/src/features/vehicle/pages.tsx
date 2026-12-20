@@ -226,7 +226,7 @@ function ChargingControls() {
         disabled={!!c.reason(kind)} onClick={controlCharging}><Icon name={action.icon} size={17} />{action.title}</button>} />
       <ChildPageLink className="charge-find-nearby" to="/charge-now">
         <span className="charge-find-ic"><Icon name="bolt" size={22} /></span>
-        <span className="charge-find-text"><b>我要充电 · 附近电站</b><small>查看电价、位置、评分、充电功率，一键电池预热</small></span>
+        <span className="charge-find-text"><b>我要充电 · 附近电站</b><small>查看位置、评分、充电功率，一键电池预热</small></span>
         <Icon name="chevron" size={18} />
       </ChildPageLink>
       <ManualTripCard charging />

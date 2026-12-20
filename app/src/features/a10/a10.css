@@ -285,8 +285,6 @@
 .charge-now-meta .charge-now-brand { color: var(--accent); background: rgba(var(--accent-rgb), .12); font-weight: 600; }
 .charge-now-meta .charge-now-power { color: #e69128; background: rgba(230, 145, 40, .14); font-weight: 650; }
 .charge-now-addr { display: block; }
-.charge-now-price { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.4; color: var(--accent); text-decoration: none; margin-top: 6px; padding: 3px 8px; border-radius: 999px; background: rgba(var(--accent-rgb), .1); }
-.charge-now-price:active { opacity: .7; }
 .charge-now-station { align-items: flex-start; }
 .charge-now-page .a10-btn-row { margin-bottom: 8px; }
 /* 一键电池预热 */

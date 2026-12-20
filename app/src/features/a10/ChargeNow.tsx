@@ -27,12 +27,6 @@ const DEMO_STATIONS: ChargingStation[] = [
 const num = (v: number | null | undefined, digits = 0) => v == null ? '未上报' : v.toFixed(digits);
 const distanceText = (m: number) => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
 
-/** 高德地图网页版搜索该站点，用户可查看站点实时电价。 */
-function amapPriceLink(spot: ChargingStation): string {
-  return 'https://uri.amap.com/search?keyword=' + encodeURIComponent(spot.name) +
-    '&center=' + spot.point.lon + ',' + spot.point.lat + '&src=A10%E9%9A%8F%E8%A1%8C';
-}
-
 /** 生成"当前时间 + 10 分钟"的 HH:mm，作为一键预热预约的开始时间。 */
 function preheatStartTime(now = Date.now()): string {
   const d = new Date(now + 10 * 60_000);
@@ -100,9 +94,6 @@ export function ChargeNow() {
         {spot.rating && <em>★ {spot.rating}</em>}
         {spot.openTime && <em>{spot.openTime}</em>}
       </span>
-      <a className="charge-now-price" href={amapPriceLink(spot)} target="_blank" rel="noreferrer">
-        <Icon name="map" size={13} /> 查看实时电价与位置 <Icon name="chevron" size={12} />
-      </a>
     </div>
     <div className="a10-station-side">
       <em>{distanceText(spot.distanceM)}</em>
@@ -168,7 +159,7 @@ export function ChargeNow() {
         if (list.length === 0) return <p className="a10-hint">附近 5 公里内未找到充电站。</p>;
         return <>
           <ul className="a10-station-list">{list.map(renderStation)}</ul>
-          <p className="a10-tiny">站点信息来自高德地图，按距离排序。功率等级由站名推断，电价随峰谷与运营方调整，请以站点实时数据为准。</p>
+          <p className="a10-tiny">站点信息来自高德地图，按距离排序。功率等级由站名推断，营业时间/评分以高德数据为准；具体收费请以站点现场公示为准。</p>
         </>;
       })()}
     </section>

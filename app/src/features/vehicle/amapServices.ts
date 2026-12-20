@@ -253,7 +253,7 @@ type NearbyStationRow = PlaceResult & {
   biz_ext?: { open_time?: unknown; open_time2?: unknown; rating?: unknown; cost?: unknown };
 };
 
-/** 从充电站 POI 名称提取运营品牌，用于电价参考提示。 */
+/** 从充电站 POI 名称提取运营品牌，方便识别运营商。 */
 function stationBrand(name: string): string {
   const main = name.split(/[（(]/)[0].trim();
   const known = ['滴滴充电', '理想超充', '理想', '极氪能源', '极氪', '特来电', '星星充电', '国家电网', '南方电网',
@@ -304,11 +304,12 @@ export function useNearbyChargingStations(point: Point | null | undefined, enabl
         const ext = row.biz_ext ?? {};
         const openTime = typeof ext.open_time === 'string' && ext.open_time.trim() ? ext.open_time.trim() : undefined;
         const rating = typeof ext.rating === 'string' && ext.rating.trim() ? ext.rating.trim() : undefined;
+        const powerLevel = stationPowerLevel(name);
         return [{
           id: typeof row.id === 'string' && row.id ? row.id : 'station-' + index,
           name, address: address || name, point: placePoint,
           distanceM: Number.isFinite(distance) ? distance : placeDistance(origin, placePoint),
-          brand: stationBrand(name), openTime, rating, powerLevel: stationPowerLevel(name),
+          brand: stationBrand(name), openTime, rating, powerLevel,
         }];
       }).sort((a, b) => a.distanceM - b.distanceM).slice(0, 10);
     },

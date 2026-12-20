@@ -1,4 +1,4 @@
-// 验证「我要充电」入口层级 + 充电页功率/电价/评分/一键预热
+// 验证「我要充电」入口层级 + 充电页功率/评分/位置/一键预热（无电价字段）
 import { browser, wait } from './cdp.mjs';
 import { mkdirSync } from 'node:fs';
 
@@ -47,8 +47,7 @@ const result = await b.run(`(() => {
     powerLabels: Array.from(document.querySelectorAll('.charge-now-power')).map(e => e.textContent.trim()),
     hasRating: !!Array.from(document.querySelectorAll('.charge-now-meta em')).find(e => e.textContent.includes('★')),
     hasAddress: !!document.querySelector('.charge-now-addr'),
-    hasPriceLink: !!document.querySelector('.charge-now-price'),
-    priceText: document.querySelector('.charge-now-price')?.textContent?.trim() || '',
+    hasPriceDisplay: ['电价', '元/度', '参考价'].some(k => (document.querySelector('.charge-now-stations')?.innerText || '').includes(k)),
     hasNav: Array.from(document.querySelectorAll('button')).some(e => e.textContent.trim() === '发车机'),
     stationCount: document.querySelectorAll('.charge-now-station').length,
     errors: Array.from(document.querySelectorAll('[role=alert], .error')).map(e => e.textContent.trim()),
