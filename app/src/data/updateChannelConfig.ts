@@ -17,16 +17,19 @@ const generatedPublicKeySpki = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoQrV
 // </public-key>
 
 const env = import.meta.env;
-const repository = String(env.VITE_UPDATE_REPOSITORY ?? 'YOUR_GITHUB_USER/a10-updates').trim();
+const repository = String(env.VITE_UPDATE_REPOSITORY ?? 'xmgzs/a10-companion').trim();
+const giteeRepository = String(env.VITE_UPDATE_GITEE_REPOSITORY ?? 'wwl716/a10-companion').trim();
 const branch = String(env.VITE_UPDATE_BRANCH ?? 'main').trim();
-const rawManifest = 'https://raw.githubusercontent.com/' + repository + '/' + branch + '/latest.json';
+// 主清单源：Gitee（国内访问快），备用：GitHub raw + gh-proxy 镜像
+const giteeManifest = 'https://gitee.com/' + giteeRepository + '/raw/' + branch + '/latest.json';
+const githubManifest = 'https://raw.githubusercontent.com/' + repository + '/' + branch + '/latest.json';
 const downloadMirrors = ['https://gh-proxy.org/', 'https://ghproxy.net/'];
 
 // 可选：用 VITE_UPDATE_MANIFEST_URLS 指定以英文逗号分隔的清单地址（QA/内网测试用，优先于仓库拼接）。
 const manifestOverride = String(env.VITE_UPDATE_MANIFEST_URLS ?? '').split(',').map(item => item.trim()).filter(Boolean);
 
 export const updateChannelConfig: UpdateChannelConfig = {
-  manifestUrls: manifestOverride.length ? manifestOverride : [rawManifest, ...downloadMirrors.map(mirror => mirror + rawManifest)],
+  manifestUrls: manifestOverride.length ? manifestOverride : [giteeManifest, githubManifest, ...downloadMirrors.map(mirror => mirror + githubManifest)],
   downloadMirrors,
   publicKeySpki: String(env.VITE_UPDATE_PUBLIC_KEY ?? generatedPublicKeySpki).trim(),
 };
