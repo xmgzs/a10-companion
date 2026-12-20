@@ -72,7 +72,7 @@ cd android
 
 | 文件 | 签名 | 包名 / 版本 | 大小 | SHA-256 |
 | --- | --- | --- | --- | --- |
-| `a10-companion-1.0.2.apk` | release（v2，本地 RSA-2048 密钥） | `com.a10mate.app` / 1.0.2 (3) | 10.1 MB | `893c0de75082aee259f814c6029a298df317bc2e0179ffac319867dad79a5f76` |
+| `a10-companion-1.0.2.apk` | release（v2，本地 RSA-2048 密钥） | `com.a10mate.app` / 1.0.2 (3) | 10.1 MB | `6702d79470179e675f02f4c264767429d7c39a47566c506cb0842f84a3551357` |
 | `a10-companion-1.0.2-debug.apk` | Android Debug | `com.a10mate.app` / 1.0.2 (3) | 11.5 MB | `182aed77a597500ee8679829bdacd3f3921b13c9d30691e2b4a20087fb833f3d` |
 
 ## A10 专区

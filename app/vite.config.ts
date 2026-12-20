@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
         }
       },
     }],
-    build: { copyPublicDir: false, rollupOptions: { input: {
+    build: { emptyOutDir: false, copyPublicDir: false, rollupOptions: { input: {
       index: resolve(import.meta.dirname, 'index.html'),
       callback: resolve(import.meta.dirname, 'ha-callback.html'),
     } } },
