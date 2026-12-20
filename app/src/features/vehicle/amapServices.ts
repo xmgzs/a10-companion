@@ -238,9 +238,26 @@ export async function openDrivingDirections(point: Point, title: string, useAppl
 
 export type ChargingStation = {
   id: string; name: string; address: string; point: Point & { poiId?: string }; distanceM: number;
+  /** 运营品牌（从 POI 名称提取，如滴滴充电/理想超充/极氪能源） */
+  brand?: string;
+  /** 营业时间（高德 biz_ext.open_time），无数据时不填 */
+  openTime?: string;
+  /** 评分（高德 biz_ext.rating），无数据时不填 */
+  rating?: string;
 };
 
-type NearbyStationRow = PlaceResult & { id?: unknown; distance?: unknown };
+type NearbyStationRow = PlaceResult & {
+  id?: unknown; distance?: unknown;
+  biz_ext?: { open_time?: unknown; open_time2?: unknown; rating?: unknown; cost?: unknown };
+};
+
+/** 从充电站 POI 名称提取运营品牌，用于电价参考提示。 */
+function stationBrand(name: string): string {
+  const main = name.split(/[（(]/)[0].trim();
+  const known = ['滴滴充电', '理想超充', '理想', '极氪能源', '极氪', '特来电', '星星充电', '国家电网', '南方电网',
+    '依威能源', '蔚来', '小鹏超充', '特斯拉', '开迈斯', '延长壳牌', '壳牌', '浩瀚能源', '蔚景', '新电途'];
+  return known.find(brand => main.includes(brand)) ?? main.slice(0, 10);
+}
 
 /** 以车辆位置为圆心查询附近 5 km 的充电站，按距离排序；未配置高德 Key 且非 Apple 地图时返回空列表。 */
 export function useNearbyChargingStations(point: Point | null | undefined, enabled = true) {
@@ -262,7 +279,7 @@ export function useNearbyChargingStations(point: Point | null | undefined, enabl
         })).sort((a, b) => a.distanceM - b.distanceM);
       }
       const params = new URLSearchParams({
-        key: key!, location, keywords: '充电站', radius: '5000', sortrule: 'distance', offset: '10', page: '1', extensions: 'base',
+        key: key!, location, keywords: '充电站', radius: '5000', sortrule: 'distance', offset: '20', page: '1', extensions: 'all',
       });
       const result = await request<{ status?: string; pois?: NearbyStationRow[] }>(service + 'place/around?' + params, { signal });
       if (result.status !== '1') throw new Error('无法查询附近充电站');
@@ -272,12 +289,17 @@ export function useNearbyChargingStations(point: Point | null | undefined, enabl
         const distance = typeof row.distance === 'number' || typeof row.distance === 'string' ? Number(row.distance) : Number.NaN;
         const address = [row.district ?? row.cityname, row.adname, row.address]
           .filter((part): part is string => typeof part === 'string' && !!part.trim()).join('');
+        const name = row.name.trim();
+        const ext = row.biz_ext ?? {};
+        const openTime = typeof ext.open_time === 'string' && ext.open_time.trim() ? ext.open_time.trim() : undefined;
+        const rating = typeof ext.rating === 'string' && ext.rating.trim() ? ext.rating.trim() : undefined;
         return [{
           id: typeof row.id === 'string' && row.id ? row.id : 'station-' + index,
-          name: row.name.trim(), address: address || row.name.trim(), point: placePoint,
+          name, address: address || name, point: placePoint,
           distanceM: Number.isFinite(distance) ? distance : placeDistance(origin, placePoint),
+          brand: stationBrand(name), openTime, rating,
         }];
-      }).sort((a, b) => a.distanceM - b.distanceM).slice(0, 8);
+      }).sort((a, b) => a.distanceM - b.distanceM).slice(0, 10);
     },
   });
   return {

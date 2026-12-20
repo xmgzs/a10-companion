@@ -15,6 +15,7 @@ import { RecordSurfaces } from './features/records/RecordSurfaces';
 import { EnergyPage } from './features/records/Energy';
 import { HAConnect } from './features/records/HA';
 import { A10Page } from './features/a10/A10Page';
+import { ChargeNow } from './features/a10/ChargeNow';
 import { AccountProfile } from './features/settings/AccountProfile';
 import { AboutPage, AppUpdateNotice, AppUpdateProvider } from './features/settings/AppUpdates';
 import { AmapSettings, AppAppearance, BackgroundGuide, CachePage, Experiments, Mine, PrivacyPage, OperationPin, StateIdentitySettings, States } from './features/settings/pages';
@@ -43,7 +44,7 @@ const tabs = [
 ] as const;
 const tabLabels = tabs.map(([, label]) => label);
 const tabIcons = tabs.map(([, , icon]) => <Icon key={icon} name={icon} size={23} />);
-const mineRoutes = ['/mine', '/mine/appearance', '/mine/experiments', '/mine/profile', '/mine/privacy', '/mine/cache', '/mine/about', '/a10', '/amap'];
+const mineRoutes = ['/mine', '/mine/appearance', '/mine/experiments', '/mine/profile', '/mine/privacy', '/mine/cache', '/mine/about', '/a10', '/charge-now', '/amap'];
 const watchSize = (callback: () => void) => {
   const list = matchMedia('(max-width: 340px)');
   list.addEventListener('change', callback);
@@ -316,6 +317,7 @@ function Screen() {
         <Route path="/mine/cache" element={<CachePage />} />
         <Route path="/mine/about" element={<AboutPage />} />
         <Route path="/a10" element={<A10Page />} />
+        <Route path="/charge-now" element={<ChargeNow />} />
         <Route path="/mine/appearance" element={<AppAppearance androidGlass={androidGlass} setAndroidGlass={setAndroidGlass} />} />
         <Route path="/vehicle-manage/energy" element={<VehicleEnergy key={m.vehicleId} />} />
         <Route path="/vehicle-manage/nickname" element={<VehicleName key={m.vehicleId} />} />

@@ -423,7 +423,13 @@ function setPaint(hex){
     u.color.value.copy(original.color);u.blendColor.value.copy(original.blendColor);redraw();return true;
   }
   const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;
-  u.color?.value?.set(r,g,b,1);u.blendColor?.value?.set(r*.45,g*.45,b*.45,1);redraw();return true;
+  // 浅色金属漆（星河银等）用固定 0.45 系数会发灰发暗：按感知亮度动态提亮 blendColor，
+  // 并对高亮度低饱和的银/白轻微提升主色，深色车漆保持原样。
+  const lum=0.2126*r+0.7152*g+0.0722*b,sat=Math.max(r,g,b)-Math.min(r,g,b);
+  const t=Math.max(0,Math.min(1,(lum-0.45)/0.4));
+  const k=0.45+0.5*t, boost=lum>0.68&&sat<0.13?1.09:1, cap=v=>v>1?1:v;
+  u.color?.value?.set(cap(r*boost),cap(g*boost),cap(b*boost),1);
+  u.blendColor?.value?.set(cap(r*k),cap(g*k),cap(b*k),1);redraw();return true;
 }
 // 只改车漆着色器，不修改共享模型文件或玻璃、饰条材质。
 const wrapSides=["left","right","top","front","rear"];

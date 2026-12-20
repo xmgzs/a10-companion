@@ -519,6 +519,9 @@ export function A10Page() {
         <div><b>{trim.dc30to80Min}</b><span>分钟 30%-80% 快充</span></div>
         <div><b>{trim.batteryKwh}</b><span>kWh 电池容量</span></div>
       </div>
+      <div className="a10-btn-row a10-hero-cta">
+        <ChildPageLink className="btn ink-button a10-link-btn" to="/charge-now"><Icon name="bolt" size={18} />我要充电 · 附近电站</ChildPageLink>
+      </div>
     </section>
 
     <div className="a10-tabs" role="tablist" aria-label="A10 专区内容">

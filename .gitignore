@@ -7,6 +7,7 @@ app/ios/
 app/openharmony/
 app/public/assets/
 app/car3d-demo/
+app/public/viewer/.gen/
 
 # 更新通道密钥（只保存在发布设备本地）
 tools/update-channel/secrets/

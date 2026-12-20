@@ -24,6 +24,8 @@
 .a10-hero-stats div { display: flex; flex-direction: column; gap: 2px; }
 .a10-hero-stats b { font-size: 23px; font-weight: 680; letter-spacing: -.6px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .a10-hero-stats span { font-size: 10.5px; color: rgba(255, 255, 255, .72); line-height: 1.35; }
+.a10-hero-cta { margin-top: 13px; }
+.a10-hero-cta .btn { background: rgba(255, 255, 255, .96); color: var(--accent); border-color: transparent; }
 
 .a10-card { background: var(--card-2); border-radius: 20px; padding: 16px 15px; margin-top: 14px; }
 .a10-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -265,6 +267,26 @@
 .a10-energy-item b { font-size: 20px; font-weight: 660; line-height: 1.2; letter-spacing: -.4px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .a10-energy-item small { font-size: 10.5px; font-weight: 560; line-height: 1.4; color: var(--accent); }
 .a10-energy .a10-tiny { margin: 8px 0 0; }
+
+/* ── 我要充电 ── */
+.charge-now-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.charge-now-stats > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 10px 9px; border-radius: 14px; background: var(--card); }
+.charge-now-stats span { font-size: 11px; line-height: 1.35; color: var(--text2); }
+.charge-now-stats b { font-size: 17px; font-weight: 660; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.charge-now-tip { display: flex; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(230, 145, 40, .1); color: var(--text); }
+.charge-now-tip > svg { flex: none; color: #e69128; margin-top: 2px; }
+.charge-now-tip b { font-size: 13px; font-weight: 650; }
+.charge-now-tip p { margin: 5px 0 0; font-size: 12px; line-height: 1.55; color: var(--text2); }
+.charge-now-tip .charge-now-tip-note { color: var(--text3, var(--text2)); }
+.charge-now-tip-ok { background: rgba(46, 160, 100, .1); }
+.charge-now-tip-ok > svg { color: #2ea064; }
+.charge-now-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+.charge-now-meta em { font-style: normal; font-size: 10.5px; line-height: 1.4; color: var(--text2); padding: 1px 7px; border-radius: 999px; background: var(--card-2); }
+.charge-now-meta .charge-now-brand { color: var(--accent); background: rgba(var(--accent-rgb), .12); font-weight: 600; }
+.charge-now-price { font-size: 10.5px; line-height: 1.4; color: var(--text2); margin-top: 4px; }
+.charge-now-price a { color: var(--accent); text-decoration: none; }
+.charge-now-station { align-items: flex-start; }
+.charge-now-page .a10-btn-row { margin-bottom: 8px; }
 
 /* ── 折叠屏 / 宽屏适配：充分利用展开后的横向空间 ── */
 @media (min-width: 620px) {

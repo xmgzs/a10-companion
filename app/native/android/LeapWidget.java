@@ -51,14 +51,14 @@ public abstract class LeapWidget extends AppWidgetProvider {
     static void publishPickerPreviews(Context context) {
         if (Build.VERSION.SDK_INT < 35) return;
         SharedPreferences storage = LeapWidgetPlugin.storage(context);
-        int previewVersion = 9;
+        int previewVersion = 10;
         if (storage.getInt("previewVersion", 0) == previewVersion) return;
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int category = AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN;
         try {
             JSONObject example = new JSONObject("""
                 {"vehicleName":"我的 C10","range":"195 km","rangeLabel":"剩余续航","soc":"42%","state":"已驻车","canLocate":true,"charging":"未插枪",
-                "chargeStatus":"unplugged","locked":"已锁","inside":"24℃","odometer":"12,345 km",
+                "chargeStatus":"unplugged","locked":"已锁","inside":"24℃","batteryTemp":"18.5℃","drawPower":"5.2 kW",
                 "simulated":true,"canLock":true,"canControl":true}
                 """);
             Card card = new Card(context, example, true);
@@ -279,11 +279,13 @@ public abstract class LeapWidget extends AppWidgetProvider {
             visible(view, R.id.widget_metrics, showMetrics);
             view.removeAllViews(R.id.widget_metrics);
             if (showMetrics) {
-                String locked = snapshot.optString("locked");
-                view.addView(R.id.widget_metrics, metric("车门", locked.equals("已锁") || locked.equals("未锁") ? locked : "—", compactMetrics));
-                view.addView(R.id.widget_metrics, metric("车内温度", withSmallUnit(snapshot.optString("inside", "—℃"), "℃"), compactMetrics));
-                String distance = snapshot.optString("odometer");
-                if (!distance.isEmpty()) view.addView(R.id.widget_metrics, metric("总里程", withSmallUnit(distance, " km"), compactMetrics));
+                // 电池温度 + 当前耗电功率：与 JS 层 Widgets.tsx 推送的字段保持一致。
+                String temp = snapshot.optString("batteryTemp", "—");
+                String draw = snapshot.optString("drawPower", "—");
+                view.addView(R.id.widget_metrics, metric("电池温度", temp, compactMetrics));
+                view.addView(R.id.widget_metrics, metric("耗电功率", draw, compactMetrics));
+                String inside = snapshot.optString("inside", "");
+                if (!inside.isEmpty()) view.addView(R.id.widget_metrics, metric("车内温度", withSmallUnit(inside, "℃"), compactMetrics));
             }
 
             if (!preview) view.setOnClickPendingIntent(R.id.widget_root, openApp(context));
