@@ -2,6 +2,8 @@ import type { Vehicle } from '../types';
 import { RemoteCommandError } from './remote.ts';
 
 export const preheatCommandId = 161;
+/** 立即开启/关闭电池预热（PTC 加热/停止），与 161 的定时预约是两套指令。 */
+export const preheatNowCommandId = 160;
 export type PreheatSettings = { enabled: boolean; start: string; days: number[] };
 export type PreheatSchedule = PreheatSettings & { id: string };
 export type PreheatEdit = PreheatSettings & { previous?: PreheatSchedule };
@@ -9,6 +11,9 @@ type Entry = { plan: PreheatSchedule; raw: Record<string, unknown> };
 
 export const preheatSchedulesKey = (scope: string) => ['cloud', 'preheat-schedules', scope] as const;
 export const allowsPreheat = (vehicle: Vehicle) => !vehicle.commandRights?.length || vehicle.commandRights.includes(String(preheatCommandId));
+/** 电池预热授权覆盖立即预热与预约预热；部分账号的 rightList 只列出其中一个编号。 */
+export const allowsPreheatNow = (vehicle: Vehicle) => !vehicle.commandRights?.length ||
+  vehicle.commandRights.includes(String(preheatNowCommandId)) || vehicle.commandRights.includes(String(preheatCommandId));
 export const validPreheatTime = (value: string) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 
 function weekdays(days: unknown) {

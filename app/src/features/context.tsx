@@ -54,7 +54,7 @@ function sameCloudCredentials(a: LiveVehicles, b: LiveVehicles) {
 }
 type RemovedNotice = { scope: string; label: '行程' | '充电'; restore: () => Promise<void> };
 type Demobar = { scenario: Scenario; updated?: number; driving: boolean; charging: Exclude<ChargeState, 'unknown'> | 'stopped';
-  chargeSoc?: number; chargeUnlocked?: boolean;
+  chargeSoc?: number; chargeUnlocked?: boolean; preheating?: boolean;
   powertrain: Powertrain; account: 'normal' | 'expired' | 'empty'; grants: Record<Grant, boolean> };
 const normalDemo: Demobar = { scenario: 'normal', charging: 'unplugged', driving: false, powertrain: 'bev', account: 'normal',
   grants: allGrants };
@@ -562,7 +562,7 @@ function useModel(widgetControl: boolean, setToast: (notice: Notice) => void) {
     sunshadeOpen: liveState?.sunshadeOpen ?? null,
     inside: simulated ? 24 : liveState?.insideTempC ?? null,
     outside: simulated ? 21 : liveState?.outsideTempC ?? null,
-    batteryTemperature: simulated ? { celsius: 23, at: undefined, source: 'demo' as const, heating: false } : batteryTemperature,
+    batteryTemperature: simulated ? { celsius: 23, at: undefined, source: 'demo' as const, heating: !!debug.preheating } : batteryTemperature,
     batteryVoltage: simulated ? 388 : liveState?.batteryVoltageV ?? null,
     batteryCurrent: simulated ? debug.charging === 'charging' ? -16.3 : 0 : liveState?.batteryCurrentA ?? null,
     remainingChargeMinutes: simulated ? debug.charging === 'charging' ? 32 : null : liveState?.remainingChargeMinutes ?? null,

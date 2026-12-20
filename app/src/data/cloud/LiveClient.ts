@@ -32,7 +32,7 @@ import type { ControlResult } from './controlReceipts';
 import { availableClimatePresets } from './climatePresets';
 import { hasT03Telemetry, normalizeT03, t03Timestamp } from './t03';
 import { allowsPreparationContent, applyPreparationEdit, permitsCommand, readPreparationPlans } from './preparation';
-import { allowsPreheat, preheatCommandId, preparePreheatEdit, readPreheatEntries } from './preheat';
+import { allowsPreheat, allowsPreheatNow, preheatCommandId, preparePreheatEdit, readPreheatEntries } from './preheat';
 
 const REGION = 'CN';
 const LANGUAGE = 'zh-CN';
@@ -1105,6 +1105,7 @@ export class LiveVehicleClient implements VehicleClient {
       throw new RemoteCommandError('当前车辆没有授予此项操作权限。');
     }
     if (command.kind === 'preheat' && !allowsPreheat(vehicle)) throw new RemoteCommandError('当前车辆没有授予电池预热预约权限。');
+    if (command.kind === 'preheatNow' && !allowsPreheatNow(vehicle)) throw new RemoteCommandError('当前车辆没有授予电池预热权限。');
     if (command.kind === 'sentry') {
       const issue = sentryAccessIssue(vehicle);
       if (issue) throw new RemoteCommandError(issue);

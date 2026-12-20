@@ -40,9 +40,13 @@ await wait(900);
 // 3. 充电页功能点检查
 const result = await b.run(`(() => {
   const txt = document.body.innerText;
+  const preheatBtn = document.querySelector('button.charge-now-preheat');
   return {
     title: document.querySelector('.settings-page h1, .appbar .title')?.textContent?.trim() || '',
     hasPreheat: txt.includes('一键电池预热'),
+    preheatText: preheatBtn?.innerText.trim() || '',
+    hasImmediateHint: txt.includes('立即开启') && !txt.includes('10 分钟后开始'),
+    hasScheduleLink: !!document.querySelector('.charge-now-schedule') && txt.includes('预约预热'),
     hasPower: !!document.querySelector('.charge-now-power'),
     powerLabels: Array.from(document.querySelectorAll('.charge-now-power')).map(e => e.textContent.trim()),
     hasRating: !!Array.from(document.querySelectorAll('.charge-now-meta em')).find(e => e.textContent.includes('★')),
@@ -55,5 +59,21 @@ const result = await b.run(`(() => {
 })()`);
 console.log('充电页功能检查:', JSON.stringify(result, null, 2));
 await snap('a10-charge-now-full');
+
+// 4. 一键预热为立即指令（非预约）：演示模式点击后应进入「加热中」，再次点击可停止
+await b.click('button.charge-now-preheat');
+await wait(300);
+await click('确认发送');
+await wait(2600);
+const heating = await b.run(`({ text: document.querySelector('button.charge-now-preheat')?.innerText.trim() || '', body: document.body.innerText })`);
+console.log('立即预热后:', JSON.stringify({ button: heating.text, heatingStatus: heating.body.includes('加热中') }));
+if (!heating.text.includes('停止电池预热') || !heating.body.includes('加热中')) throw Error('立即预热未生效');
+await b.click('button.charge-now-preheat');
+await wait(300);
+await click('确认发送');
+await wait(2600);
+const stopped = await b.run(`({ text: document.querySelector('button.charge-now-preheat')?.innerText.trim() || '', body: document.body.innerText })`);
+console.log('停止预热后:', JSON.stringify({ button: stopped.text, notHeating: !stopped.body.includes('加热中') }));
+if (!stopped.text.includes('一键电池预热')) throw Error('停止预热未生效');
 
 await b.close();

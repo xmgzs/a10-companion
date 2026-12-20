@@ -298,6 +298,10 @@
 .charge-now-preheat-text b { font-size: 14px; font-weight: 650; }
 .charge-now-preheat-text small { font-size: 11px; color: var(--text2); line-height: 1.35; }
 .charge-now-preheat > svg { color: var(--text2); flex: none; }
+.charge-now-schedule { margin-top: 8px; text-decoration: none; border-color: rgba(var(--accent-rgb), .3);
+  background: linear-gradient(100deg, rgba(var(--accent-rgb), .12), rgba(var(--accent-rgb), .03)); }
+.charge-now-schedule-ic { background: var(--accent); }
+.charge-now-schedule[aria-disabled="true"] { opacity: .5; }
 
 /* ── 折叠屏 / 宽屏适配：充分利用展开后的横向空间 ── */
 @media (min-width: 620px) {

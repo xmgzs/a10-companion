@@ -1,7 +1,7 @@
 {
   "name": "a10-companion",
-  "version": "1.0.5",
-  "buildNumber": 6,
+  "version": "1.0.6",
+  "buildNumber": 7,
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",

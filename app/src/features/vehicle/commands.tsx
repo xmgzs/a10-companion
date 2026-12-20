@@ -15,7 +15,7 @@ import { sentryAccessIssue } from '../../data/cloud/sentryControl';
 import { controlWaitMs, doorLockPanelWaitMs, doorLockSendWaitMs, waitForControlFeedback } from '../../data/cloud/doorLockFeedback';
 import type { RemoteCommand } from '../../data/cloud/remote';
 import { confirmsPreparation, permitsCommand, preparationKey } from '../../data/cloud/preparation';
-import { allowsPreheat, preheatSchedulesKey, samePreheatPlan } from '../../data/cloud/preheat';
+import { allowsPreheat, allowsPreheatNow, preheatSchedulesKey, samePreheatPlan } from '../../data/cloud/preheat';
 import { biometricAvailabilityKey, defaultOperationAuth, forgetOperationPin, operationAuth, operationAuthKey, readOperationPin, rememberOperationPin, validOperationPin } from '../../platform/operationAuth';
 import { hasSurfacePin, readSurfacePin, removeSurfacePin, surfacePinQueryKey } from '../../platform/operationAuth';
 import type { OperationMode } from '../../platform/operationAuth';
@@ -114,6 +114,7 @@ function useCommandModel(onClose?: () => void) {
     }
     if ((kind === 'prepare' || kind === 'prepareSchedule') && !permitsCommand(m.vehicle, kind === 'prepare' ? 360 : 361)) return ['备车功能未授权', '/vehicle-access', '查看车辆授权'] as const;
     if (kind === 'preheat' && !allowsPreheat(m.vehicle)) return ['电池预热预约未授权', '/vehicle-access', '查看车辆授权'] as const;
+    if (kind === 'preheatNow' && !allowsPreheatNow(m.vehicle)) return ['电池预热未授权', '/vehicle-access', '查看车辆授权'] as const;
     if (kind === 'stopCharge' || kind === 'unlockChargeConnector') {
       if (!permitsChargeControl(m.vehicle, kind)) return ['此项充电操作未授权', '/vehicle-access', '查看车辆授权'] as const;
       if (m.scenario === 'stale' || !chargeControlReady(kind, m.current)) return ['充电状态已变化，请刷新车况', '/states', '查看状态'] as const;
@@ -392,7 +393,10 @@ function useCommandModel(onClose?: () => void) {
         const result = seatCommandFeedback(remote, receiptResult, matched);
         signal.throwIfAborted();
         if (result === 'failed') throw new RemoteCommandError('车辆未能执行本次操作。');
-        if (result === 'observed') return 'confirmed';
+        if (result === 'observed') {
+          if (remote.kind === 'preheatNow') m.showConfirmedControl(remote, receipt.before, receipt.sentAt);
+          return 'confirmed';
+        }
       } while (Date.now() < deadline);
       if (receipt.planPatch) m.refreshChargePlan();
       setMessage(stopCharge ? '云端已受理，车况暂未确认已停止充电。' :

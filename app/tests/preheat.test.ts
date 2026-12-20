@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { preparePreheatEdit, readPreheatEntries } from '../src/data/cloud/preheat.ts';
-import { chargePlanState, chargeRepeatDays } from '../src/data/cloud/remote.ts';
+import { allowsPreheat, allowsPreheatNow, preparePreheatEdit, readPreheatEntries } from '../src/data/cloud/preheat.ts';
+import { chargePlanState, chargeRepeatDays, confirmedStatePatch, encodeRemote, seatCommandFeedback } from '../src/data/cloud/remote.ts';
 import { maskPhone } from '../src/data/phoneMask.ts';
 
 const now = Date.parse('2026-11-24T13:00:00Z');
@@ -37,6 +37,21 @@ test('Charge repeats preserve the Sunday-first cloud mask and support one-time s
   assert.deepEqual(chargeRepeatDays(1, '1,2,3,4,5'), [1, 2, 3, 4, 5]);
   assert.equal(chargePlanState({ days: [] }, current).circulation, 0);
   assert.throws(() => chargePlanState({ days: [8] }, current), /有效/);
+});
+
+test('Immediate preheat uses command 160 with ptcon/ptcoff, separate from scheduled preheat 161', () => {
+  assert.deepEqual(encodeRemote({ kind: 'preheatNow', on: true }), { id: 160, state: { value: 'ptcon' } });
+  assert.deepEqual(encodeRemote({ kind: 'preheatNow', on: false }), { id: 160, state: { value: 'ptcoff' } });
+  assert.deepEqual(confirmedStatePatch({ kind: 'preheatNow', on: true }), { batteryHeating: true });
+  assert.equal(seatCommandFeedback({ kind: 'preheatNow', on: true }, 'confirmed', false), 'observed');
+  assert.equal(seatCommandFeedback({ kind: 'preheatNow', on: true }, 'pending', false), 'pending');
+  assert.equal(seatCommandFeedback({ kind: 'preheatNow', on: true }, 'failed', false), 'failed');
+  const vehicle = (commandRights?: string[]) => ({ id: 'v', vin: 'v', nickname: '', model: 'C10', year: 2025, source: 'live' as const, commandRights });
+  assert.equal(allowsPreheatNow(vehicle()), true);
+  assert.equal(allowsPreheat(vehicle(['160'])), false);
+  assert.equal(allowsPreheatNow(vehicle(['160'])), true);
+  assert.equal(allowsPreheatNow(vehicle(['161'])), true);
+  assert.equal(allowsPreheatNow(vehicle(['110', '170'])), false);
 });
 
 test('The profile mask omits the middle digits and rejects invalid numbers', () => {

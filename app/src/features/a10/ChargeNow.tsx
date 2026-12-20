@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { SettingsPage } from '../settings/SettingsPage';
 import { useModelContext } from '../context';
 import { useCommands } from '../vehicle/commands';
@@ -9,7 +8,6 @@ import {
 import type { ChargingStation } from '../vehicle/amapServices';
 import { mapPoint } from '../vehicle/mapPoint';
 import { usePreheatSchedules } from '../vehicle/chargeSchedules';
-import type { PreheatSchedule } from '../../data/cloud/preheat';
 import { ChildPageLink } from '../../ui/pageNavigation';
 import { Icon } from '../../ui/Icon';
 import { stamp } from '../../ui/components';
@@ -27,16 +25,9 @@ const DEMO_STATIONS: ChargingStation[] = [
 const num = (v: number | null | undefined, digits = 0) => v == null ? '未上报' : v.toFixed(digits);
 const distanceText = (m: number) => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
 
-/** 生成"当前时间 + 10 分钟"的 HH:mm，作为一键预热预约的开始时间。 */
-function preheatStartTime(now = Date.now()): string {
-  const d = new Date(now + 10 * 60_000);
-  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-}
-
 export function ChargeNow() {
   const m = useModelContext();
   const command = useCommands();
-  const qc = useQueryClient();
   const cur = m.current;
   const permitted = m.canSee('location');
   const rawPoint = permitted && cur.location && cur.location.coordinate !== 'unknown' ? mapPoint(cur.location) : null;
@@ -53,28 +44,29 @@ export function ChargeNow() {
   const chargeState = cur.charging === 'charging' ? '充电中' : cur.charging === 'unplugged' ? '未插枪'
     : cur.charging === 'plugged' ? '已插枪' : '状态未知';
 
-  // 一键电池预热：复用现有 161 预约预热命令，预约约 10 分钟后开始（给下发留时间）。
-  // 协议只有定时预约、没有即时加热命令，所以这里明确是"预约预热"，不伪造即时指令。
-  const preheat = usePreheatSchedules();
-  const preheatPlans = preheat.schedules.data ?? [];
-  const preheatReady = preheat.permitted && preheat.schedules.data !== undefined && (m.simulated || preheat.canRead);
-  const preheatBlocked = !preheatReady || preheat.schedules.isError || !!command.reason('preheat');
-  const startAt = useMemo(() => preheatStartTime(), []);
-
-  function oneTapPreheat() {
-    if (preheatBlocked) return;
-    const previous = preheatPlans[0];
-    const next = { enabled: true, start: startAt, days: previous?.days ?? [] };
+  // 立即预热：指令 160（ptcon/ptcoff），车端立即响应并按电池温度自动加热/停止。
+  // 定时预热仍是独立的预约功能（指令 161），入口在下方「预约预热」。
+  const preheatNowBlocked = command.reason('preheatNow');
+  function togglePreheatNow() {
+    if (preheatNowBlocked) return;
+    const on = heating !== true;
     void command.ask({
-      kind: 'preheat', title: '一键电池预热', icon: 'flame',
-      description: '预约 ' + startAt + ' 开始预热 · 约 10 分钟后 · 可提前为电池升温，提升充电效率',
-      remote: { kind: 'preheat', edit: { ...next, previous } },
-      apply: () => qc.setQueryData<PreheatSchedule[]>(preheat.key, current => {
-        const plan = { ...next, id: previous?.id ?? 'demo-preheat' };
-        return previous ? (current ?? []).map(row => row.id === previous.id ? plan : row) : [plan];
-      }),
+      kind: 'preheatNow', title: on ? '一键电池预热' : '停止电池预热', icon: 'flame',
+      description: on
+        ? '立即开启电池预热 · 车辆按电池温度自动加热，达到适宜温度或约 20 分钟后自动停止'
+        : '立即关闭电池预热',
+      remote: { kind: 'preheatNow', on },
+      apply: () => { if (m.simulated) m.setDebug(s => ({ ...s, preheating: on })); },
     });
   }
+
+  // 预约预热摘要（独立于立即预热）：仅用于下方「预约预热」入口展示。
+  const preheat = usePreheatSchedules();
+  const activePlans = (preheat.schedules.data ?? []).filter(plan => plan.enabled);
+  const reserveSummary = !preheat.permitted ? '当前账号未授权预约预热'
+    : activePlans.length ? '已开启 ' + activePlans.length + ' 个定时预约 · 最近 ' + activePlans[0].start
+      : '按固定时间自动预热 · 例如每天出发前';
+  const reserveBlocked = !preheat.permitted;
 
   const navToVehicle = (spot: ChargingStation) => command.ask({
     kind: 'navigation', title: '发送导航到车机', icon: 'paperPlane',
@@ -113,20 +105,31 @@ export function ChargeNow() {
         <div><span>电池加热</span><b>{heating == null ? '未上报' : heating ? '加热中' : '未加热'}</b></div>
         <div><span>剩余续航</span><b>{cur.range == null ? '未上报' : num(cur.range) + ' km'}</b></div>
       </div>
-      <button type="button" className="charge-now-preheat" disabled={preheatBlocked} onClick={oneTapPreheat}>
+      <button type="button" className="charge-now-preheat" disabled={!!preheatNowBlocked} onClick={togglePreheatNow}
+        aria-description={preheatNowBlocked?.[0]}>
         <span className="charge-now-preheat-ic"><Icon name="flame" size={20} /></span>
         <span className="charge-now-preheat-text">
-          <b>一键电池预热</b>
-          <small>{command.reason('preheat') ? '预热预约未授权' : '预约 ' + startAt + ' 开始 · 充电前先为电池升温'}</small>
+          <b>{heating === true ? '停止电池预热' : '一键电池预热'}</b>
+          <small>{preheatNowBlocked ? preheatNowBlocked[0]
+            : heating === true ? '正在预热 · 点击立即停止（达到适宜温度或约 20 分钟也会自动结束）'
+              : '立即开启 · 无需等待预约，车辆按电池温度自动加热'}</small>
         </span>
         <Icon name="chevron" size={18} />
       </button>
+      <ChildPageLink className="charge-now-preheat charge-now-schedule" to="/charging" aria-disabled={reserveBlocked || undefined}>
+        <span className="charge-now-preheat-ic charge-now-schedule-ic"><Icon name="clock" size={20} /></span>
+        <span className="charge-now-preheat-text">
+          <b>预约预热</b>
+          <small>{reserveSummary}</small>
+        </span>
+        <Icon name="chevron" size={18} />
+      </ChildPageLink>
       {showHeatTip && <div className="charge-now-tip" role="status">
         <Icon name="thermometer" size={18} />
         <div>
           <b>电池温度偏低（{num(tempC, 1)}°C）</b>
-          <p>低温会影响充电速度和功率。建议先点上方「一键电池预热」，或将充电站导航发到车机，车机通常会在导航至充电站时自动规划电池预热。</p>
-          {heating === false && <p className="charge-now-tip-note">当前未加热。电池预热为定时预约命令，约 10 分钟后开始，非即时加热。</p>}
+          <p>低温会影响充电速度和功率。可点上方「一键电池预热」立即开始加热，或前往「预约预热」设置每天固定时间自动预热。</p>
+          {heating === false && <p className="charge-now-tip-note">当前未加热。立即预热会马上把指令发给车辆，车辆按电池温度决定是否加热。</p>}
         </div>
       </div>}
       {heating === true && <div className="charge-now-tip charge-now-tip-ok" role="status">

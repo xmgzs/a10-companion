@@ -28,6 +28,7 @@ export type RemoteCommand =
   | { kind: 'prepare'; content: PreparationContent }
   | { kind: 'prepareSchedule'; edit: PreparationEdit }
   | { kind: 'preheat'; edit: PreheatEdit }
+  | { kind: 'preheatNow'; on: boolean }
   | { kind: 'navigation'; destination: Destination };
 
 // Command 170 includes mode and fan speed even when the user only changes the setpoint.
@@ -129,6 +130,7 @@ export function encodeRemote(command: Exclude<RemoteCommand, { kind: 'preheat' |
       : { id: 190, state: chargePlanState(command.plan, plan) };
     case 'stopCharge': return { id: chargeControlId.stopCharge, state: { value: 'finish' } };
     case 'unlockChargeConnector': return { id: chargeControlId.unlockChargeConnector, state: { operation: 'unlock' } };
+    case 'preheatNow': return { id: 160, state: { value: command.on ? 'ptcon' : 'ptcoff' } };
     case 'navigation': {
       const { name, address, lat, lon, poiId } = command.destination;
       return { id: 180, state: { addresskey: poiId ?? '', address, addressname: name, latitude: String(lat), longitude: String(lon), linenum: '0' } };
@@ -166,6 +168,7 @@ export function matchesRemoteState(command: RemoteCommand, state: CarState): boo
     case 'stopCharge': return state.charging !== 'charging' && (state.chargeStatusCode === 0 || state.chargeStatusCode === 2 ||
       state.chargeStatusCode === 4 || state.chargeStatusCode === 6);
     case 'unlockChargeConnector': return state.chargeConnectorLocked === false;
+    case 'preheatNow': return state.batteryHeating === command.on;
     default: return false;
   }
 }
@@ -249,6 +252,8 @@ export function requiresSeatReadback(command: RemoteCommand) {
 
 export function seatCommandFeedback(command: RemoteCommand, ack: 'pending' | 'confirmed' | 'failed', matched: boolean) {
   if (ack === 'failed') return 'failed';
+  // 立即预热：车端响应指令即视为受理（温度不满足时 BMS 可能不加热），状态回读仅作补充。
+  if (command.kind === 'preheatNow') return ack === 'confirmed' || matched ? 'observed' : 'pending';
   return matched && (command.kind === 'seat' || ack === 'confirmed') ? 'observed' : 'pending';
 }
 
@@ -265,6 +270,7 @@ export function confirmedStatePatch(command: RemoteCommand): Partial<CarState> |
     case 'seat': return requiresSeatReadback(command) ? null : command.position === 'copilot' ? { seatLevels: { copilot: { [command.feature === 'seat' ? 'heat' : 'vent']: command.level } } } : command.feature === 'seat' ? { seatHeat: command.level } : { seatVent: command.level };
     case 'cabinHeat': return { [command.feature]: command.on };
     case 'charge': return 'health' in command ? { healthCharging: command.health } : null;
+    case 'preheatNow': return { batteryHeating: command.on };
     default: return null;
   }
 }
