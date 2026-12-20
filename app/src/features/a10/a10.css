@@ -283,10 +283,23 @@
 .charge-now-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 .charge-now-meta em { font-style: normal; font-size: 10.5px; line-height: 1.4; color: var(--text2); padding: 1px 7px; border-radius: 999px; background: var(--card-2); }
 .charge-now-meta .charge-now-brand { color: var(--accent); background: rgba(var(--accent-rgb), .12); font-weight: 600; }
-.charge-now-price { font-size: 10.5px; line-height: 1.4; color: var(--text2); margin-top: 4px; }
-.charge-now-price a { color: var(--accent); text-decoration: none; }
+.charge-now-meta .charge-now-power { color: #e69128; background: rgba(230, 145, 40, .14); font-weight: 650; }
+.charge-now-addr { display: block; }
+.charge-now-price { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.4; color: var(--accent); text-decoration: none; margin-top: 6px; padding: 3px 8px; border-radius: 999px; background: rgba(var(--accent-rgb), .1); }
+.charge-now-price:active { opacity: .7; }
 .charge-now-station { align-items: flex-start; }
 .charge-now-page .a10-btn-row { margin-bottom: 8px; }
+/* 一键电池预热 */
+.charge-now-preheat { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 12px 13px;
+  border: 1px solid rgba(230, 145, 40, .38); border-radius: 14px; background: linear-gradient(100deg, rgba(230,145,40,.14), rgba(230,145,40,.04));
+  color: var(--text); text-align: left; }
+.charge-now-preheat:disabled { opacity: .5; }
+.charge-now-preheat:active:not(:disabled) { opacity: .72; }
+.charge-now-preheat-ic { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: #e69128; color: #fff; }
+.charge-now-preheat-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.charge-now-preheat-text b { font-size: 14px; font-weight: 650; }
+.charge-now-preheat-text small { font-size: 11px; color: var(--text2); line-height: 1.35; }
+.charge-now-preheat > svg { color: var(--text2); flex: none; }
 
 /* ── 折叠屏 / 宽屏适配：充分利用展开后的横向空间 ── */
 @media (min-width: 620px) {

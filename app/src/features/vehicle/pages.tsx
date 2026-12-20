@@ -4,6 +4,7 @@ import { loadPreparationPresets } from './PreparationPresets';
 import { TimeRangePicker } from '../../ui/Picker';
 import { useEffect, useState } from 'react';
 import { AppBar, Section, Sheet, Switch } from '../../ui/components';
+import { ChildPageLink } from '../../ui/pageNavigation';
 import { Icon } from '../../ui/Icon';
 import { useModelContext, useVehicleRefreshing } from '../context';
 import { ManualTripCard } from '../records/ManualTripCard';
@@ -223,6 +224,11 @@ function ChargingControls() {
         <button type="button" className="btn secondary charge-status-action" disabled>充电枪已解锁</button> :
         action && <button type="button" className="btn secondary charge-status-action"
         disabled={!!c.reason(kind)} onClick={controlCharging}><Icon name={action.icon} size={17} />{action.title}</button>} />
+      <ChildPageLink className="charge-find-nearby" to="/charge-now">
+        <span className="charge-find-ic"><Icon name="bolt" size={22} /></span>
+        <span className="charge-find-text"><b>我要充电 · 附近电站</b><small>查看电价、位置、评分、充电功率，一键电池预热</small></span>
+        <Icon name="chevron" size={18} />
+      </ChildPageLink>
       <ManualTripCard charging />
       {hasChargeSchedule(saved) && <section className="charge-plan-card" aria-label="预约充电时段">
         <div className="charge-plan-head"><span className="charge-plan-title"><Icon name="clock" size={16} />预约充电</span>

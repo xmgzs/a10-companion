@@ -244,6 +244,8 @@ export type ChargingStation = {
   openTime?: string;
   /** 评分（高德 biz_ext.rating），无数据时不填 */
   rating?: string;
+  /** 充电功率等级（从 POI 名称推断，如超充/快充/慢充/换电），无法判断时留空 */
+  powerLevel?: string;
 };
 
 type NearbyStationRow = PlaceResult & {
@@ -257,6 +259,15 @@ function stationBrand(name: string): string {
   const known = ['滴滴充电', '理想超充', '理想', '极氪能源', '极氪', '特来电', '星星充电', '国家电网', '南方电网',
     '依威能源', '蔚来', '小鹏超充', '特斯拉', '开迈斯', '延长壳牌', '壳牌', '浩瀚能源', '蔚景', '新电途'];
   return known.find(brand => main.includes(brand)) ?? main.slice(0, 10);
+}
+
+/** 从充电站名称推断功率等级。高德 POI 不返回 kW 数值，只能从名称中的"超充/快充/慢充/换电"字样判断。 */
+function stationPowerLevel(name: string): string | undefined {
+  if (/换电/.test(name)) return '换电站';
+  if (/超充|极充|超冲|大功率/.test(name)) return '超充';
+  if (/快充|直流/.test(name)) return '快充';
+  if (/慢充|交流/.test(name)) return '慢充';
+  return undefined;
 }
 
 /** 以车辆位置为圆心查询附近 5 km 的充电站，按距离排序；未配置高德 Key 且非 Apple 地图时返回空列表。 */
@@ -297,7 +308,7 @@ export function useNearbyChargingStations(point: Point | null | undefined, enabl
           id: typeof row.id === 'string' && row.id ? row.id : 'station-' + index,
           name, address: address || name, point: placePoint,
           distanceM: Number.isFinite(distance) ? distance : placeDistance(origin, placePoint),
-          brand: stationBrand(name), openTime, rating,
+          brand: stationBrand(name), openTime, rating, powerLevel: stationPowerLevel(name),
         }];
       }).sort((a, b) => a.distanceM - b.distanceM).slice(0, 10);
     },

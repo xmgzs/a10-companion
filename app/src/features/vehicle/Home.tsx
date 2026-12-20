@@ -145,7 +145,8 @@ export function Home({ active, modelSlot }: { active: boolean; modelSlot: RefObj
             <ChildPageLink className="link" to="/vehicle-access">查看车辆授权</ChildPageLink>{model.cabin.action(120) && <button className="map-pill" disabled={!!c.reason('find')} onClick={c.find}>鸣笛寻车</button>}</div>}
       </div>
       <div className="card home-entries" role="group" aria-label="车辆工具">
-        <Entry icon="plug" title="充电" to="/charging" scheduled={!!scheduled} />
+        <Entry icon="bolt" title="我要充电" to="/charge-now" />
+        <Entry icon="plug" title="充电管理" to="/charging" scheduled={!!scheduled} />
         <Entry icon="tirePressure" title="胎压" alert={model.tireAlerts.some(Boolean)} action={() => showTires(true)} />
         <Entry icon="climatePresets" title="控制" action={() => controls(true)} />
       </div>

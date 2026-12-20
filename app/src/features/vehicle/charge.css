@@ -150,3 +150,15 @@ button.charge-option:not(:disabled):active { opacity: .62; }
 .charge-plan-sub { margin: 0; font-size: 12px; color: var(--text2); }
 .charge-plan-actions { display: flex; gap: 8px; margin-top: 12px; }
 .charge-plan-actions .btn { flex: 1; }
+
+/* 充电管理页 → 我要充电 引导入口 */
+.charge-find-nearby { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 13px 14px;
+  border-radius: 16px; background: linear-gradient(100deg, rgba(84,199,139,.16), rgba(84,199,139,.05));
+  border: 1px solid rgba(84,199,139,.4); color: var(--text); text-decoration: none; }
+.charge-find-nearby:active { opacity: .7; }
+.charge-find-ic { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 13px;
+  background: var(--success); color: #fff; }
+.charge-find-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.charge-find-text b { font-size: 14px; font-weight: 600; }
+.charge-find-text small { font-size: 11px; color: var(--text2); line-height: 1.35; }
+.charge-find-nearby > svg { color: var(--text2); flex: none; }
