@@ -1,4 +1,4 @@
-import glacierBlue from './c10-demo.png';
+import glacierBlue from './c10-demo.webp';
 
 // The sample palette reserves 17 slots. Use the catalog's green and gold
 // samples in place of two duplicate white placeholders.
